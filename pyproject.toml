@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pixeltable-haystack"
+name = "haystack-pixeltable"
 version = "0.1.0"
 description = "Haystack Document Store and Retriever backed by Pixeltable multimodal data infrastructure."
 readme = "README.md"

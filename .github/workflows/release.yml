@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/pixeltable-haystack
+      url: https://pypi.org/p/haystack-pixeltable
     permissions:
       id-token: write
     steps:
