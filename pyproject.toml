@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixeltable-haystack"
+version = "0.1.0"
+description = "Haystack Document Store and Retriever backed by Pixeltable multimodal data infrastructure."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Pixeltable", email = "contact@pixeltable.com" },
+]
+keywords = ["haystack", "pixeltable", "document-store", "retriever", "multimodal", "embeddings", "rag"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "haystack-ai>=2.6.0",
+    "pixeltable>=0.2.28",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/pixeltable/haystack-pixeltable"
+Repository = "https://github.com/pixeltable/haystack-pixeltable"
+Documentation = "https://docs.pixeltable.com/"
+Issues = "https://github.com/pixeltable/haystack-pixeltable/issues"
+Discord = "https://discord.gg/QPyqFYx2UN"
+
+[tool.setuptools.packages.find]
+include = ["haystack_pixeltable*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+]
+xfail_strict = true
