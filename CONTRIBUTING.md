@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in contributing to `pixeltable-haystack`!
+Thanks for your interest in contributing to `haystack-pixeltable`!
 
 ## Development Setup
 
