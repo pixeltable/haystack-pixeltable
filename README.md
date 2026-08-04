@@ -28,15 +28,15 @@ store = PixeltableDocumentStore(
 )
 
 # Write documents
-store.write_documents([
-    Document(content="Pixeltable is multimodal data infrastructure.", embedding=[...]),
-    Document(content="Haystack is a framework for building RAG pipelines.", embedding=[...]),
-])
+store.write_documents(
+    [
+        Document(content="Pixeltable is multimodal data infrastructure.", embedding=[...]),
+        Document(content="Haystack is a framework for building RAG pipelines.", embedding=[...]),
+    ]
+)
 
 # Filter documents
-results = store.filter_documents(
-    filters={"field": "meta.category", "operator": "==", "value": "docs"}
-)
+results = store.filter_documents(filters={"field": "meta.category", "operator": "==", "value": "docs"})
 
 # Count
 print(store.count_documents())
@@ -97,22 +97,26 @@ store.filter_documents(filters={"field": "meta.category", "operator": "==", "val
 store.filter_documents(filters={"field": "meta.score", "operator": ">", "value": 0.8})
 
 # Compound AND
-store.filter_documents(filters={
-    "operator": "AND",
-    "conditions": [
-        {"field": "meta.category", "operator": "==", "value": "science"},
-        {"field": "meta.score", "operator": ">", "value": 0.5},
-    ],
-})
+store.filter_documents(
+    filters={
+        "operator": "AND",
+        "conditions": [
+            {"field": "meta.category", "operator": "==", "value": "science"},
+            {"field": "meta.score", "operator": ">", "value": 0.5},
+        ],
+    }
+)
 
 # Compound OR
-store.filter_documents(filters={
-    "operator": "OR",
-    "conditions": [
-        {"field": "meta.source", "operator": "==", "value": "arxiv"},
-        {"field": "meta.source", "operator": "==", "value": "pubmed"},
-    ],
-})
+store.filter_documents(
+    filters={
+        "operator": "OR",
+        "conditions": [
+            {"field": "meta.source", "operator": "==", "value": "arxiv"},
+            {"field": "meta.source", "operator": "==", "value": "pubmed"},
+        ],
+    }
+)
 ```
 
 ## Pixeltable Escape Hatch: `.table`
@@ -130,7 +134,9 @@ t.add_computed_column(
     summary=openai.chat_completions(
         messages=[{"role": "user", "content": t.content}],
         model="gpt-4o-mini",
-    ).choices[0].message.content,
+    )
+    .choices[0]
+    .message.content,
     if_exists="ignore",
 )
 
