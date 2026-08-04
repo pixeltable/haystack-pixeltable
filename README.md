@@ -1,15 +1,17 @@
-# pixeltable-haystack
+# haystack-pixeltable
 
-[![PyPI](https://img.shields.io/pypi/v/pixeltable-haystack)](https://pypi.org/project/pixeltable-haystack/)
+[![PyPI](https://img.shields.io/pypi/v/haystack-pixeltable)](https://pypi.org/project/haystack-pixeltable/)
 [![CI](https://github.com/pixeltable/haystack-pixeltable/actions/workflows/ci.yml/badge.svg)](https://github.com/pixeltable/haystack-pixeltable/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Haystack Document Store and Retriever backed by [Pixeltable](https://pixeltable.com/) — persistent, versioned, multimodal data infrastructure for AI applications.
 
+Requires **Pixeltable >= 0.6.8** and **Haystack 2.x**.
+
 ## Installation
 
 ```bash
-pip install pixeltable-haystack
+pip install haystack-pixeltable
 ```
 
 ## Quick Start
@@ -26,15 +28,15 @@ store = PixeltableDocumentStore(
 )
 
 # Write documents
-store.write_documents([
-    Document(content="Pixeltable is multimodal data infrastructure.", embedding=[...]),
-    Document(content="Haystack is a framework for building RAG pipelines.", embedding=[...]),
-])
+store.write_documents(
+    [
+        Document(content="Pixeltable is multimodal data infrastructure.", embedding=[...]),
+        Document(content="Haystack is a framework for building RAG pipelines.", embedding=[...]),
+    ]
+)
 
 # Filter documents
-results = store.filter_documents(
-    filters={"field": "meta.category", "operator": "==", "value": "docs"}
-)
+results = store.filter_documents(filters={"field": "meta.category", "operator": "==", "value": "docs"})
 
 # Count
 print(store.count_documents())
@@ -95,22 +97,26 @@ store.filter_documents(filters={"field": "meta.category", "operator": "==", "val
 store.filter_documents(filters={"field": "meta.score", "operator": ">", "value": 0.8})
 
 # Compound AND
-store.filter_documents(filters={
-    "operator": "AND",
-    "conditions": [
-        {"field": "meta.category", "operator": "==", "value": "science"},
-        {"field": "meta.score", "operator": ">", "value": 0.5},
-    ],
-})
+store.filter_documents(
+    filters={
+        "operator": "AND",
+        "conditions": [
+            {"field": "meta.category", "operator": "==", "value": "science"},
+            {"field": "meta.score", "operator": ">", "value": 0.5},
+        ],
+    }
+)
 
 # Compound OR
-store.filter_documents(filters={
-    "operator": "OR",
-    "conditions": [
-        {"field": "meta.source", "operator": "==", "value": "arxiv"},
-        {"field": "meta.source", "operator": "==", "value": "pubmed"},
-    ],
-})
+store.filter_documents(
+    filters={
+        "operator": "OR",
+        "conditions": [
+            {"field": "meta.source", "operator": "==", "value": "arxiv"},
+            {"field": "meta.source", "operator": "==", "value": "pubmed"},
+        ],
+    }
+)
 ```
 
 ## Pixeltable Escape Hatch: `.table`
@@ -121,32 +127,32 @@ The `.table` property gives direct access to the underlying Pixeltable table for
 store = PixeltableDocumentStore(table_name="myproject.docs", embedding_dimension=1536)
 t = store.table
 
-# Add a computed column
+# Add a computed column that summarizes each document on insert
 import pixeltable.functions.openai as openai
+
 t.add_computed_column(
     summary=openai.chat_completions(
         messages=[{"role": "user", "content": t.content}],
         model="gpt-4o-mini",
     )
+    .choices[0]
+    .message.content,
+    if_exists="ignore",
 )
 
 # Use arbitrary Pixeltable queries
 results = t.where(t.meta["category"] == "science").select(t.content, t.summary).collect()
 
 # Version history
-print(t.count(version=-1))  # row count at previous version
+print(t.history(n=5))
 ```
 
-## Why Pixeltable?
+## Features
 
-| Feature | Pixeltable | Chroma | Qdrant | pgvector |
-|---------|-----------|--------|--------|----------|
-| Persistent storage | Built-in | Opt-in | Opt-in | Built-in |
-| Computed columns | Native | No | No | No |
-| Version history | Native | No | No | No |
-| Multimodal types | Image, Video, Audio, Document | Text only | Text only | Text only |
-| Metadata filtering | JSON + SQL predicates | Limited | Rich | SQL |
-| Embedding auto-compute | Via computed columns | Manual | Manual | Manual |
+- Persistent storage via Pixeltable's embedded PostgreSQL
+- Embedding index with cosine / IP / L2 metrics
+- Haystack metadata filtering (`AND` / `OR` / comparisons)
+- `.table` escape hatch for computed columns, version history, and multimodal types
 
 ## Development
 
